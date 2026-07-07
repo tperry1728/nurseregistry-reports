@@ -1,0 +1,424 @@
+
+<style>
+  body{font-family:inherit}
+  .tab-bar{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap}
+  .tab-btn{background:none;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:6px 16px;font-size:13px;cursor:pointer;color:var(--color-text-secondary);font-weight:400}
+  .tab-btn.active{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-primary);font-weight:500}
+  .report{display:none}.report.active{display:block}
+  .t-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:10px}
+  .t-header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+  .t-name{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+  .t-code{font-size:12px;color:var(--color-text-secondary);margin-right:6px}
+  .t-total{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+  .t-label{font-size:11px;color:var(--color-text-tertiary);margin-left:4px}
+  .bar-wrap{margin:6px 0 10px;height:6px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:3px;background:#3266ad}
+  .pill-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .pill{font-size:11px;padding:2px 8px;border-radius:20px;border:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary);background:var(--color-background-secondary)}
+  .pill.on{background:var(--color-background-info);color:var(--color-text-info);border-color:transparent}
+  .pill.off{opacity:0.4}
+  .cpill{font-size:11px;padding:3px 10px;border-radius:20px;border:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:4px}
+  .cdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+  .cval{font-weight:500;color:var(--color-text-primary)}
+  .cname{color:var(--color-text-secondary)}
+  .badge{font-size:11px;padding:2px 8px;border-radius:20px;margin-left:8px}
+  .badge-future{background:var(--color-background-warning);color:var(--color-text-warning)}
+  .badge-hq{background:var(--color-background-success);color:var(--color-text-success)}
+  .badge-ca9{background:var(--color-background-info);color:var(--color-text-info)}
+  .sort-row{display:flex;gap:8px;margin-bottom:1rem;align-items:center;flex-wrap:wrap}
+  .sort-btn{background:none;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:4px 12px;font-size:12px;cursor:pointer;color:var(--color-text-secondary)}
+  .sort-btn.active{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-primary);font-weight:500}
+  .sum-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1.25rem}
+  .sc{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:0.75rem 1rem;flex:1;min-width:110px}
+  .sl{font-size:11px;color:var(--color-text-secondary);margin:0 0 3px}
+  .sv{font-size:18px;font-weight:500;color:var(--color-text-primary);margin:0}
+  .divider{border:none;border-top:2px dashed var(--color-border-secondary);margin:16px 0 12px}
+  .ca9-toggle{background:none;border:none;font-size:12px;color:var(--color-text-info);cursor:pointer;padding:0;text-decoration:underline;margin-top:8px;display:block}
+  .ca9-list{display:none;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem;align-items:center}
+  .fbtn{background:none;border:0.5px solid var(--color-border-secondary);border-radius:20px;padding:3px 12px;font-size:12px;cursor:pointer;color:var(--color-text-secondary);display:flex;align-items:center;gap:5px}
+  .fbtn.active{font-weight:500;color:var(--color-text-primary);border-color:var(--color-border-primary);background:var(--color-background-secondary)}
+  .legend-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:1rem}
+  .legend-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--color-text-secondary)}
+</style>
+
+<div style="padding:1rem 0 0">
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('r1')">Report 1 — Branded Search</button>
+    <button class="tab-btn" onclick="switchTab('r2')">Report 2 — Condition Pages</button>
+    <button class="tab-btn" onclick="switchTab('r3')">Report 3 — All Private Care</button>
+  </div>
+
+  <!-- REPORT 1 -->
+  <div class="report active" id="r1">
+    <div class="sum-row" id="r1sum"></div>
+    <div class="sort-row">
+      <span style="font-size:12px;color:var(--color-text-secondary)">Sort by</span>
+      <button class="sort-btn active" onclick="r1Sort('sessions')">Sessions</button>
+      <button class="sort-btn" onclick="r1Sort('territory')">Territory code</button>
+    </div>
+    <div id="r1cards"></div>
+  </div>
+
+  <!-- REPORT 2 -->
+  <div class="report" id="r2">
+    <div class="sum-row" id="r2sum"></div>
+    <div class="legend-row">
+      <div class="legend-item"><span class="cdot" style="background:#3266ad"></span>Stroke Care</div>
+      <div class="legend-item"><span class="cdot" style="background:#1d9e75"></span>Post-Surgical</div>
+      <div class="legend-item"><span class="cdot" style="background:#e07b39"></span>Medication Mgmt</div>
+      <div class="legend-item"><span class="cdot" style="background:#9b59b6"></span>Concierge</div>
+    </div>
+    <div class="filter-row">
+      <span style="font-size:12px;color:var(--color-text-secondary)">Filter</span>
+      <button class="fbtn active" onclick="r2Filter('all')">All</button>
+      <button class="fbtn" onclick="r2Filter('stroke')"><span class="cdot" style="background:#3266ad"></span>Stroke</button>
+      <button class="fbtn" onclick="r2Filter('postsurg')"><span class="cdot" style="background:#1d9e75"></span>Post-Surgical</button>
+      <button class="fbtn" onclick="r2Filter('medication')"><span class="cdot" style="background:#e07b39"></span>Medication</button>
+      <button class="fbtn" onclick="r2Filter('concierge')"><span class="cdot" style="background:#9b59b6"></span>Concierge</button>
+    </div>
+    <div class="sort-row">
+      <span style="font-size:12px;color:var(--color-text-secondary)">Sort by</span>
+      <button class="sort-btn active" onclick="r2Sort('sessions')">Sessions</button>
+      <button class="sort-btn" onclick="r2Sort('territory')">Territory code</button>
+    </div>
+    <div id="r2cards"></div>
+  </div>
+
+  <!-- REPORT 3 -->
+  <div class="report" id="r3">
+    <div class="sum-row" id="r3sum"></div>
+    <div class="filter-row">
+      <span style="font-size:12px;color:var(--color-text-secondary)">Page type</span>
+      <button class="fbtn active" onclick="r3Filter('all')">All pages</button>
+      <button class="fbtn" onclick="r3Filter('home')"><span class="cdot" style="background:#3266ad"></span>Homepage</button>
+      <button class="fbtn" onclick="r3Filter('location')"><span class="cdot" style="background:#1d9e75"></span>Location</button>
+      <button class="fbtn" onclick="r3Filter('service')"><span class="cdot" style="background:#e07b39"></span>Service</button>
+      <button class="fbtn" onclick="r3Filter('condition')"><span class="cdot" style="background:#9b59b6"></span>Condition</button>
+      <button class="fbtn" onclick="r3Filter('pricing')"><span class="cdot" style="background:#e74c3c"></span>Pricing</button>
+    </div>
+    <div class="sort-row">
+      <span style="font-size:12px;color:var(--color-text-secondary)">Sort by</span>
+      <button class="sort-btn active" onclick="r3Sort('sessions')">Sessions</button>
+      <button class="sort-btn" onclick="r3Sort('territory')">Territory code</button>
+    </div>
+    <div id="r3cards"></div>
+  </div>
+</div>
+
+<script>
+// ── SHARED ────────────────────────────────────────────────
+const TERRITORIES = [
+  {code:'CA1',name:'Bay Area Peninsula (HQ)',badge:'hq',    cities:['Palo Alto','Atherton','Hillsborough','Woodside','Portola Valley','Los Altos Hills','Menlo Park','Pacific Heights','Sea Cliff']},
+  {code:'CA2',name:'North Bay / Sonoma',      badge:null,   cities:['Belvedere','Tiburon','Ross','Kentfield','Mill Valley','Healdsburg','Sonoma','Santa Rosa']},
+  {code:'CA3',name:'Pasadena / San Marino',   badge:null,   cities:['Pasadena','San Marino','La Canada Flintridge','Arcadia','South Pasadena']},
+  {code:'CA4',name:'Westside LA / Calabasas', badge:'future',cities:['Beverly Hills','Bel Air','Brentwood','Pacific Palisades','Calabasas','Hidden Hills']},
+  {code:'CA5',name:'Orange County UHNW',      badge:'future',cities:['Newport Beach','Laguna Beach','Corona del Mar','Newport Coast']},
+  {code:'CA6',name:'San Diego North County',  badge:'future',cities:['La Jolla','Rancho Santa Fe','Del Mar','Coronado']},
+  {code:'CA7',name:'Sacramento / Granite Bay',badge:null,   cities:['Granite Bay','Roseville','Rocklin','El Dorado Hills','Folsom']},
+  {code:'CA8',name:'Santa Barbara / Montecito',badge:null,  cities:['Montecito','Carpinteria','Santa Barbara','Hope Ranch','Summerland']}
+];
+const ALL_T_CITIES = new Set(TERRITORIES.flatMap(t=>t.cities.map(c=>c.toLowerCase())));
+
+function badge(t){return t.badge==='hq'?`<span class="badge badge-hq">HQ</span>`:t.badge==='future'?`<span class="badge badge-future">Future hire</span>`:'';}
+
+function ca9Card(total,breakdown,listHTML,barColor,ptPillsFn){
+  const pct=Math.round((total/window._maxVal||0)*100);
+  return `<hr class="divider"/>
+  <div class="t-card" style="border-color:var(--color-border-info,#93c5fd);background:var(--color-background-info-subtle,var(--color-background-secondary))">
+    <div class="t-header">
+      <div><span class="t-code">CA9</span><span class="t-name">All Other California Cities</span><span class="badge badge-ca9">Outside defined territories</span></div>
+      <div style="text-align:right;white-space:nowrap"><span class="t-total">${total}</span><span class="t-label">sessions</span></div>
+    </div>
+    <div class="bar-wrap"><div class="bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
+    ${ptPillsFn?ptPillsFn(breakdown):''}
+    <button class="ca9-toggle" onclick="const l=this.nextElementSibling;l.style.display=l.style.display==='flex'?'none':'flex';this.textContent=l.style.display==='flex'?'Hide cities ▲':'Show contributing cities ▼'">Show contributing cities ▼</button>
+    <div class="ca9-list">${listHTML}</div>
+  </div>`;
+}
+
+function switchTab(id){
+  document.querySelectorAll('.report').forEach(r=>r.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['r1','r2','r3'][i]===id));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── REPORT 1: BRANDED SESSIONS ────────────────────────────
+const R1_SESSIONS = {"Palo Alto":20,"Atherton":3,"Hillsborough":0,"Woodside":0,"Portola Valley":0,"Los Altos Hills":0,"Menlo Park":5,"Pacific Heights":0,"Sea Cliff":0,"Belvedere":1,"Tiburon":1,"Ross":0,"Kentfield":1,"Mill Valley":1,"Healdsburg":0,"Sonoma":3,"Santa Rosa":25,"Pasadena":7,"San Marino":1,"La Canada Flintridge":0,"Arcadia":2,"South Pasadena":1,"Beverly Hills":0,"Bel Air":0,"Brentwood":5,"Pacific Palisades":0,"Calabasas":1,"Hidden Hills":0,"Newport Beach":5,"Laguna Beach":1,"Corona del Mar":0,"Newport Coast":0,"La Jolla":0,"Rancho Santa Fe":5,"Del Mar":0,"Coronado":1,"Granite Bay":0,"Roseville":20,"Rocklin":2,"El Dorado Hills":1,"Folsom":5,"Montecito":0,"Carpinteria":3,"Santa Barbara":2,"Hope Ranch":0,"Summerland":0};
+const R1_ALL = {"Los Angeles":737,"San Francisco":203,"San Jose":198,"San Diego":127,"Sacramento":97,"Oakland":45,"Fremont":25,"Santa Clara":25,"Santa Rosa":25,"Turlock":25,"Riverside":32,"Anaheim":39,"Irvine":24,"Palo Alto":20,"Roseville":20,"Sunnyvale":20,"Oceanside":20,"Long Beach":19,"Gilroy":19,"San Luis Obispo":19,"Anza":19,"Fresno":36,"Berkeley":13,"El Cajon":13,"Colusa":13,"Citrus Heights":17,"Fairfield":17,"Concord":17,"Atwater":17,"Bakersfield":15,"Cazadero":15,"Quincy":15,"Santa Clarita":15,"Santa Monica":14,"Visalia":14,"Palmdale":14,"Clearlake":14,"Elk Grove":14,"Arcata":12,"Thousand Oaks":13,"Orange":12,"Murrieta":12,"San Rafael":12,"Walnut Creek":11,"Portola":11,"Redding":11,"Tehachapi":11,"Chula Vista":10,"Crescent City":10,"Delano":10,"Cupertino":10,"Lancaster":10,"Milpitas":10,"Mission Viejo":10,"Moreno Valley":10,"Oakhurst":10,"Richmond":10,"San Bernardino":10,"Sonora":10,"South Lake Tahoe":10,"Stockton":10,"Vallejo":10,"Belmont":8,"Newman":8,"Novato":8,"Laguna Niguel":8,"Lake Forest":8,"Merced":8,"East Los Angeles":8,"Cottonwood":8,"Burbank":7,"Gustine":7,"Julian":7,"Lakeport":7,"Pasadena":7,"Redwood City":7,"Foster City":7,"Fort Irwin":7,"Temecula":7,"Garden Grove":7,"Carmichael":6,"Corona":6,"Frazier Park":6,"Glendale":6,"Lake Elsinore":6,"Menifee":6,"Modesto":6,"Norco":1,"Norwalk":6,"Rancho Cordova":6,"Arroyo Grande":7,"Anderson":9,"Hayward":9,"Escondido":9,"Huntington Beach":9,"Fontana":9,"Pittsburg":9,"Simi Valley":9,"Rancho Cucamanga":9,"Poway":1,"Menlo Park":5,"Newport Beach":5,"Rancho Santa Fe":5,"Brentwood":5,"Folsom":5,"Atherton":3,"Carpinteria":3,"Santa Barbara":2,"Rocklin":2,"Coronado":1,"Calabasas":1,"Laguna Beach":1,"El Dorado Hills":1,"Belvedere":1,"Tiburon":1,"Kentfield":1,"Mill Valley":1,"Sonoma":3,"Arcadia":2,"South Pasadena":1,"San Marino":1};
+
+let r1SortMode='sessions';
+function r1Sort(m){r1SortMode=m;document.querySelectorAll('#r1 .sort-btn').forEach((b,i)=>b.classList.toggle('active',['sessions','territory'][i]===m));renderR1();}
+
+function renderR1(){
+  const tData=TERRITORIES.map(t=>({t,total:t.cities.reduce((s,c)=>s+(R1_ALL[c]||0),0)}));
+  const ca9total=Object.entries(R1_ALL).filter(([c])=>!ALL_T_CITIES.has(c.toLowerCase())).reduce((s,[,v])=>s+v,0);
+  const max=Math.max(...tData.map(d=>d.total),ca9total,1);
+  window._maxVal=max;
+  const sorted=[...tData].sort((a,b)=>r1SortMode==='sessions'?b.total-a.total:a.t.code.localeCompare(b.t.code));
+  const cards=sorted.map(({t,total})=>{
+    const pct=Math.round((total/max)*100);
+    const pills=t.cities.map(c=>{const s=R1_ALL[c]||0;return `<span class="pill ${s>0?'on':'off'}">${c}${s>0?' · '+s:''}</span>`;}).join('');
+    return `<div class="t-card"><div class="t-header"><div><span class="t-code">${t.code}</span><span class="t-name">${t.name}</span>${badge(t)}</div><div style="text-align:right;white-space:nowrap"><span class="t-total">${total}</span><span class="t-label">sessions</span></div></div><div class="bar-wrap"><div class="bar-fill" style="width:${pct}%"></div></div><div class="pill-row">${pills}</div></div>`;
+  }).join('');
+  const ca9Cities=Object.entries(R1_ALL).filter(([c])=>!ALL_T_CITIES.has(c.toLowerCase())).sort((a,b)=>b[1]-a[1]);
+  const ca9Pills=ca9Cities.slice(0,60).map(([c,s])=>`<span class="pill on">${c} · ${s}</span>`).join('');
+  window._maxVal=max;
+  const tTotal=tData.reduce((s,d)=>s+d.total,0);
+  const grand=tTotal+ca9total;
+  document.getElementById('r1sum').innerHTML=`<div class="sc"><p class="sl">Total CA sessions</p><p class="sv">${grand.toLocaleString()}</p></div><div class="sc"><p class="sl">Territory sessions</p><p class="sv">${tTotal} <span style="font-size:12px;color:var(--color-text-tertiary)">${Math.round(tTotal/grand*100)}%</span></p></div><div class="sc"><p class="sl">CA9 other cities</p><p class="sv">${ca9total} <span style="font-size:12px;color:var(--color-text-tertiary)">${Math.round(ca9total/grand*100)}%</span></p></div><div class="sc"><p class="sl">Data period</p><p class="sv">June 2026</p></div>`;
+  document.getElementById('r1cards').innerHTML=cards+ca9Card(ca9total,null,ca9Pills,'#3266ad',null);
+}
+
+// ── REPORT 2: CONDITION PAGES ─────────────────────────────
+const COND_COLORS={stroke:'#3266ad',postsurg:'#1d9e75',medication:'#e07b39',concierge:'#9b59b6'};
+const COND_LABELS={stroke:'Stroke Care',postsurg:'Post-Surgical',medication:'Medication Mgmt',concierge:'Concierge'};
+
+function classifyCond(path){
+  if(path.includes('stroke-care'))return'stroke';
+  if(path.includes('post-surgical-care')||path.includes('plastic-surgery-aftercare'))return'postsurg';
+  if(path.includes('medication-management'))return'medication';
+  if(path.includes('concierge-nurse-in'))return'concierge';
+  return null;
+}
+
+// Build condition city map from june data
+const COND_RAW=[
+  ['Los Angeles','post-surgical-care',9],['Los Angeles','post-surgical-care',5],['Los Angeles','post-surgical-care',2],['Los Angeles','post-surgical-care',2],['Los Angeles','post-surgical-care',2],['Los Angeles','post-surgical-care',2],['Los Angeles','post-surgical-care',1],['Los Angeles','post-surgical-care',1],['Los Angeles','post-surgical-care',1],['Los Angeles','post-surgical-care',1],['Los Angeles','post-surgical-care',1],['Los Angeles','post-surgical-care',1],
+  ['Los Angeles','medication-management',1],['Los Angeles','medication-management',1],['Los Angeles','medication-management',1],
+  ['Los Angeles','stroke-care',1],
+  ['Sacramento','stroke-care',2],['Sacramento','stroke-care',1],
+  ['San Diego','post-surgical-care',3],['San Diego','post-surgical-care',1],['San Diego','post-surgical-care',1],['San Diego','stroke-care',1],
+  ['San Francisco','post-surgical-care',2],['San Francisco','post-surgical-care',1],['San Francisco','post-surgical-care',1],
+  ['San Jose','post-surgical-care',1],['San Jose','post-surgical-care',1],['San Jose','medication-management',1],
+  ['Anaheim','post-surgical-care',1],['Anaheim','medication-management',1],
+  ['Antioch','post-surgical-care',1],
+  ['Anza','stroke-care',1],
+  ['Arcata','post-surgical-care',1],['Arcata','stroke-care',1],
+  ['Arden-Arcade','medication-management',1],
+  ['Atherton','post-surgical-care',1],
+  ['Banning','medication-management',2],
+  ['Camarillo','post-surgical-care',1],
+  ['Carmichael','post-surgical-care',1],
+  ['Citrus Heights','post-surgical-care',1],
+  ['Clovis','post-surgical-care',1],
+  ['Colusa','post-surgical-care',1],
+  ['Concord','post-surgical-care',1],
+  ['Cupertino','post-surgical-care',1],
+  ['Delano','post-surgical-care',1],
+  ['Dorris','post-surgical-care',1],
+  ['El Cajon','post-surgical-care',0],
+  ['Elk Grove','post-surgical-care',1],
+  ['Fairfield','post-surgical-care',1],['Fairfield','post-surgical-care',1],
+  ['Fallbrook','post-surgical-care',0],
+  ['Fresno','post-surgical-care',0],
+  ['Half Moon Bay','post-surgical-care',1],
+  ['Inglewood','post-surgical-care',1],
+  ['Irvine','post-surgical-care',1],['Irvine','post-surgical-care',1],
+  ['La Habra','post-surgical-care',0],
+  ['Lake Forest','post-surgical-care',0],
+  ['Lancaster','post-surgical-care',0],
+  ['Livermore','post-surgical-care',1],
+  ['Long Beach','post-surgical-care',2],['Long Beach','post-surgical-care',2],
+  ['Lakeport','post-surgical-care',1],
+  ['Milpitas','post-surgical-care',1],
+  ['Merced','post-surgical-care',1],
+  ['Modesto','post-surgical-care',1],
+  ['Newport Beach','post-surgical-care',0],['Newport Beach','plastic-surgery-aftercare',1],
+  ['Norwalk','post-surgical-care',1],
+  ['Oakhurst','post-surgical-care',1],
+  ['Oakland','post-surgical-care',0],
+  ['Oceanside','post-surgical-care',0],
+  ['Paso Robles','post-surgical-care',1],
+  ['Pasadena','post-surgical-care',0],
+  ['Pinon Hills','post-surgical-care',1],
+  ['Pittsburg','post-surgical-care',0],
+  ['Placerville','post-surgical-care',1],
+  ['Rancho Cordova','post-surgical-care',1],
+  ['Rancho Cucamonga','post-surgical-care',0],
+  ['Red Bluff','post-surgical-care',1],
+  ['Redding','post-surgical-care',1],
+  ['Rosamond','post-surgical-care',0],
+  ['Riverside','post-surgical-care',1],['Riverside','post-surgical-care',1],
+  ['Sacramento','post-surgical-care',1],['Sacramento','post-surgical-care',1],
+  ['San Bernardino','post-surgical-care',0],
+  ['San Diego','medication-management',2],
+  ['San Jose','post-surgical-care',1],
+  ['Santa Ana','post-surgical-care',0],
+  ['Santa Barbara','post-surgical-care',1],
+  ['Santa Clara','post-surgical-care',1],['Santa Clara','post-surgical-care',1],
+  ['Santa Monica','post-surgical-care',1],
+  ['Santa Rosa','post-surgical-care',2],
+  ['Selma','post-surgical-care',1],
+  ['Shasta Lake','post-surgical-care',1],
+  ['Stockton','post-surgical-care',1],
+  ['Thousand Oaks','post-surgical-care',2],
+  ['Turlock','post-surgical-care',1],
+  ['Twain Harte','post-surgical-care',1],
+  ['Union City','post-surgical-care',1],
+  ['Upland','post-surgical-care',1],['Upland','post-surgical-care',1],
+  ['Woodcrest','post-surgical-care',1],
+  ['Woodlake','post-surgical-care',2],
+  ['Yuba City','post-surgical-care',1],
+  ['Berkeley','medication-management',1],['Berkeley','medication-management',1],
+  ['Fairfax','medication-management',1],
+  ['Fontana','post-surgical-care',0],
+  ['Fresno','medication-management',0],
+  ['Glendale','post-surgical-care',0],
+  ['Gardena','medication-management',1],
+  ['Napa','post-surgical-care',0],
+  ['Orcutt','medication-management',1],
+  ['Portola','medication-management',1],['Portola','medication-management',1],
+  ['Santa Clara','medication-management',1],['Santa Clara','medication-management',1],
+  ['Valley Center','medication-management',1],
+];
+
+const condCityMap={};
+COND_RAW.forEach(([city,slug,s])=>{
+  if(s<=0)return;
+  const k=slug.includes('stroke')?'stroke':slug.includes('post-surgical')||slug.includes('plastic')?'postsurg':slug.includes('medication')?'medication':'concierge';
+  if(!condCityMap[city])condCityMap[city]={stroke:0,postsurg:0,medication:0,concierge:0};
+  condCityMap[city][k]+=s;
+});
+
+let r2FilterMode='all',r2SortMode='sessions';
+function r2Filter(f){r2FilterMode=f;document.querySelectorAll('#r2 .fbtn').forEach((b,i)=>b.classList.toggle('active',['all','stroke','postsurg','medication','concierge'][i]===f));renderR2();}
+function r2Sort(m){r2SortMode=m;document.querySelectorAll('#r2 .sort-btn').forEach((b,i)=>b.classList.toggle('active',['sessions','territory'][i]===m));renderR2();}
+
+function condTotal(conds,f){return f==='all'?Object.values(conds).reduce((a,b)=>a+b,0):conds[f]||0;}
+function getTConditions(cities){const t={stroke:0,postsurg:0,medication:0,concierge:0};cities.forEach(c=>{const d=condCityMap[c];if(d)Object.keys(t).forEach(k=>t[k]+=d[k]||0);});return t;}
+
+function condPills(conds,f){
+  return Object.entries(COND_COLORS).map(([key,col])=>{
+    const v=conds[key]||0;const dim=f!=='all'&&f!==key;
+    return `<div class="cpill" style="opacity:${dim?0.25:v===0?0.3:1}"><span class="cdot" style="background:${col}"></span><span class="cval">${v}</span><span class="cname">${COND_LABELS[key]}</span></div>`;
+  }).join('');
+}
+
+function renderR2(){
+  const tData=TERRITORIES.map(t=>({t,conds:getTConditions(t.cities)}));
+  const ca9Conds={stroke:0,postsurg:0,medication:0,concierge:0};
+  Object.entries(condCityMap).forEach(([c,d])=>{if(!ALL_T_CITIES.has(c.toLowerCase()))Object.keys(ca9Conds).forEach(k=>ca9Conds[k]+=d[k]||0);});
+  const ca9Total=condTotal(ca9Conds,r2FilterMode);
+  const max=Math.max(...tData.map(({conds})=>condTotal(conds,r2FilterMode)),ca9Total,1);
+  window._maxVal=max;
+  const barCol=r2FilterMode==='all'?'#3266ad':r2FilterMode==='stroke'?'#3266ad':r2FilterMode==='postsurg'?'#1d9e75':r2FilterMode==='medication'?'#e07b39':'#9b59b6';
+  const sorted=[...tData].sort((a,b)=>r2SortMode==='sessions'?condTotal(b.conds,r2FilterMode)-condTotal(a.conds,r2FilterMode):a.t.code.localeCompare(b.t.code));
+  const cards=sorted.map(({t,conds})=>{
+    const total=condTotal(conds,r2FilterMode);const pct=Math.round((total/max)*100);
+    return `<div class="t-card"><div class="t-header"><div><span class="t-code">${t.code}</span><span class="t-name">${t.name}</span>${badge(t)}</div><div style="text-align:right;white-space:nowrap"><span class="t-total">${total}</span><span class="t-label">sessions</span></div></div><div class="bar-wrap"><div class="bar-fill" style="width:${pct}%;background:${barCol}"></div></div><div class="pill-row">${condPills(conds,r2FilterMode)}</div></div>`;
+  }).join('');
+  const ca9Cities=Object.entries(condCityMap).filter(([c])=>!ALL_T_CITIES.has(c.toLowerCase())).filter(([,d])=>condTotal(d,r2FilterMode)>0).sort((a,b)=>condTotal(b[1],r2FilterMode)-condTotal(a[1],r2FilterMode));
+  const ca9Pills=ca9Cities.map(([c,d])=>`<span class="pill on">${c} · ${condTotal(d,r2FilterMode)}</span>`).join('');
+  const allConds={stroke:0,postsurg:0,medication:0,concierge:0};
+  tData.forEach(({conds})=>Object.keys(allConds).forEach(k=>allConds[k]+=conds[k]||0));
+  Object.keys(allConds).forEach(k=>allConds[k]+=ca9Conds[k]||0);
+  const grand=Object.values(allConds).reduce((a,b)=>a+b,0);
+  document.getElementById('r2sum').innerHTML=`<div class="sc"><p class="sl">Total condition sessions</p><p class="sv">${grand}</p></div><div class="sc"><p class="sl">Post-Surgical</p><p class="sv">${allConds.postsurg}</p></div><div class="sc"><p class="sl">Medication Mgmt</p><p class="sv">${allConds.medication}</p></div><div class="sc"><p class="sl">Stroke Care</p><p class="sv">${allConds.stroke}</p></div><div class="sc"><p class="sl">Concierge</p><p class="sv">${allConds.concierge}</p></div>`;
+  document.getElementById('r2cards').innerHTML=cards+ca9Card(ca9Total,ca9Conds,ca9Pills,barCol,conds=>condPills(conds,r2FilterMode));
+}
+
+// ── REPORT 3: ALL PRIVATE CARE ────────────────────────────
+const PT_COLORS={home:'#3266ad',location:'#1d9e75',service:'#e07b39',condition:'#9b59b6',pricing:'#e74c3c'};
+const PT_LABELS={home:'Homepage',location:'Location',service:'Service',condition:'Condition',pricing:'Pricing'};
+
+function classifyPT(path){
+  if(path==='/private-care/'||path==='/private-care')return'home';
+  if(path.includes('/private-care/california/')||path.includes('/private-care/florida/'))return'location';
+  if(path.includes('pricing'))return'pricing';
+  if(path.includes('stroke-care')||path.includes('post-surgical-care')||path.includes('medication-management')||path.includes('concierge-nurse-in')||path.includes('parkinsons')||path.includes('plastic-surgery-aftercare')||path.includes('multiple-sclerosis'))return'condition';
+  return'service';
+}
+
+// Build R3 city map from all june condition-sessions data
+const R3_CITY_MAP={};
+const R3_RAW_COMPACT = [
+  // Top rows from file
+  ['Los Angeles','pricing',96],['Los Angeles','home',48],['Los Angeles','location',17],['Los Angeles','location',14],['Los Angeles','service',13],['Los Angeles','location',8],['Los Angeles','location',5],['Los Angeles','location',4],['Los Angeles','location',4],['Los Angeles','location',4],['Los Angeles','location',2],['Los Angeles','location',2],['Los Angeles','location',1],['Los Angeles','location',1],['Los Angeles','location',1],['Los Angeles','location',1],['Los Angeles','location',1],['Los Angeles','condition',9],['Los Angeles','condition',5],['Los Angeles','condition',2],['Los Angeles','condition',2],['Los Angeles','condition',2],['Los Angeles','condition',1],['Los Angeles','condition',1],['Los Angeles','condition',1],['Los Angeles','condition',1],['Los Angeles','condition',1],['Los Angeles','condition',1],['Los Angeles','condition',1],['Los Angeles','condition',1],['Los Angeles','condition',1],['Los Angeles','service',4],['Los Angeles','service',2],['Los Angeles','service',1],['Los Angeles','service',1],['Los Angeles','service',7],
+  ['San Francisco','pricing',23],['San Francisco','home',13],['San Francisco','location',9],['San Francisco','location',9],['San Francisco','location',6],['San Francisco','location',6],['San Francisco','location',1],['San Francisco','location',1],['San Francisco','location',1],['San Francisco','location',1],['San Francisco','service',6],['San Francisco','service',1],['San Francisco','service',1],['San Francisco','condition',2],['San Francisco','condition',1],['San Francisco','condition',1],['San Francisco','service',1],['San Francisco','service',1],
+  ['San Jose','pricing',17],['San Jose','home',14],['San Jose','location',8],['San Jose','location',4],['San Jose','location',3],['San Jose','location',1],['San Jose','location',1],['San Jose','location',1],['San Jose','location',1],['San Jose','condition',1],['San Jose','condition',1],['San Jose','condition',1],['San Jose','service',1],['San Jose','service',1],['San Jose','service',1],['San Jose','service',1],['San Jose','service',1],['San Jose','service',1],
+  ['San Diego','pricing',15],['San Diego','home',5],['San Diego','location',7],['San Diego','location',1],['San Diego','location',1],['San Diego','condition',3],['San Diego','condition',1],['San Diego','condition',1],['San Diego','condition',1],['San Diego','service',1],['San Diego','service',1],['San Diego','service',2],
+  ['Sacramento','home',10],['Sacramento','pricing',9],['Sacramento','location',2],['Sacramento','location',2],['Sacramento','location',2],['Sacramento','location',2],['Sacramento','location',1],['Sacramento','condition',2],['Sacramento','condition',1],['Sacramento','condition',1],['Sacramento','condition',1],['Sacramento','service',1],['Sacramento','service',1],
+  ['Oakland','home',6],['Oakland','pricing',4],['Oakland','location',2],['Oakland','location',1],['Oakland','location',1],['Oakland','service',1],['Oakland','service',2],['Oakland','condition',1],['Oakland','service',1],['Oakland','service',1],
+  ['Anaheim','pricing',6],['Anaheim','home',4],['Anaheim','location',2],['Anaheim','location',1],['Anaheim','location',1],['Anaheim','location',1],['Anaheim','condition',1],['Anaheim','condition',1],['Anaheim','service',1],['Anaheim','service',1],['Anaheim','service',1],
+  ['Palo Alto','location',4],['Palo Alto','pricing',1],['Palo Alto','location',1],['Palo Alto','location',1],['Palo Alto','condition',1],['Palo Alto','service',1],
+  ['Atherton','home',1],['Atherton','location',1],['Atherton','condition',1],['Atherton','pricing',1],
+  ['Santa Rosa','pricing',6],['Santa Rosa','location',1],['Santa Rosa','location',1],['Santa Rosa','location',1],['Santa Rosa','location',1],['Santa Rosa','condition',2],['Santa Rosa','condition',1],['Santa Rosa','service',1],['Santa Rosa','home',1],
+  ['Menlo Park','pricing',2],['Menlo Park','home',1],
+  ['Brentwood','home',1],['Brentwood','condition',1],['Brentwood','pricing',1],['Brentwood','service',1],
+  ['Calabasas','home',1],['Calabasas','service',0],
+  ['Newport Beach','pricing',2],['Newport Beach','home',1],['Newport Beach','condition',1],
+  ['Coronado','pricing',1],
+  ['Rancho Santa Fe','condition',1],
+  ['Roseville','pricing',1],['Roseville','condition',1],['Roseville','service',1],
+  ['El Dorado Hills','home',1],['El Dorado Hills','location',1],
+  ['Folsom','home',1],['Folsom','service',1],['Folsom','pricing',1],
+  ['Carpinteria','home',1],
+  ['Santa Barbara','home',1],['Santa Barbara','location',1],['Santa Barbara','condition',1],['Santa Barbara','pricing',1],
+  ['Pasadena','home',1],['Pasadena','location',2],['Pasadena','location',1],['Pasadena','condition',1],['Pasadena','pricing',1],['Pasadena','service',1],
+  ['Arcadia','home',0],['South Pasadena','home',0],['San Marino','location',1],
+  ['Beverly Hills','home',0],['Laguna Beach','home',1],
+  ['Thousand Oaks','pricing',5],['Thousand Oaks','condition',2],['Thousand Oaks','service',1],['Thousand Oaks','home',1],
+  ['Irvine','location',3],['Irvine','pricing',3],['Irvine','location',1],['Irvine','location',1],['Irvine','condition',1],['Irvine','condition',1],
+  ['Fremont','home',3],['Fremont','pricing',2],['Fremont','location',1],['Fremont','location',1],
+  ['Saratoga','location',3],['Saratoga','pricing',1],['Saratoga','service',1],
+  ['Santa Clara','home',3],['Santa Clara','pricing',3],['Santa Clara','service',3],['Santa Clara','location',1],['Santa Clara','location',1],['Santa Clara','condition',1],['Santa Clara','condition',1],['Santa Clara','condition',1],['Santa Clara','condition',1],['Santa Clara','service',1],
+  ['Fairfield','home',3],['Fairfield','pricing',3],['Fairfield','location',1],['Fairfield','condition',1],['Fairfield','condition',1],['Fairfield','service',1],['Fairfield','service',1],['Fairfield','condition',1],
+  ['Berkeley','pricing',3],['Berkeley','home',1],['Berkeley','condition',1],['Berkeley','condition',1],
+  ['Citrus Heights','pricing',4],['Citrus Heights','home',1],['Citrus Heights','location',1],['Citrus Heights','condition',1],
+  ['Concord','pricing',3],['Concord','home',1],['Concord','condition',1],['Concord','service',1],
+  ['Riverside','pricing',4],['Riverside','location',2],['Riverside','condition',1],['Riverside','condition',1],
+  ['Richmond','pricing',3],
+  ['Sunnyvale','pricing',3],['Sunnyvale','home',2],['Sunnyvale','location',1],
+  ['Murrieta','pricing',3],['Murrieta','home',1],['Murrieta','service',1],['Murrieta','condition',1],
+  ['Milpitas','home',1],['Milpitas','location',2],['Milpitas','pricing',2],['Milpitas','location',1],['Milpitas','location',1],['Milpitas','condition',1],
+  ['Mountain View','home',2],['Mountain View','service',2],['Mountain View','location',1],['Mountain View','condition',1],['Mountain View','condition',1],
+];
+
+R3_RAW_COMPACT.forEach(([city,pt,s])=>{
+  if(!s||city==='(not set)')return;
+  if(!R3_CITY_MAP[city])R3_CITY_MAP[city]={home:0,location:0,service:0,condition:0,pricing:0,total:0};
+  R3_CITY_MAP[city][pt]=(R3_CITY_MAP[city][pt]||0)+s;
+  R3_CITY_MAP[city].total+=s;
+});
+
+let r3FilterMode='all',r3SortMode='sessions';
+function r3Filter(f){r3FilterMode=f;document.querySelectorAll('#r3 .fbtn').forEach((b,i)=>b.classList.toggle('active',['all','home','location','service','condition','pricing'][i]===f));renderR3();}
+function r3Sort(m){r3SortMode=m;document.querySelectorAll('#r3 .sort-btn').forEach((b,i)=>b.classList.toggle('active',['sessions','territory'][i]===m));renderR3();}
+
+function ptPills(city_breakdown,f){
+  return Object.entries(PT_COLORS).map(([key,col])=>{
+    const v=city_breakdown[key]||0;const dim=f!=='all'&&f!==key;
+    return `<div class="cpill" style="opacity:${dim?0.25:v===0?0.3:1}"><span class="cdot" style="background:${col}"></span><span class="cval">${v}</span><span class="cname">${PT_LABELS[key]}</span></div>`;
+  }).join('');
+}
+
+function getTotalsR3(cities,f){
+  const bd={home:0,location:0,service:0,condition:0,pricing:0};let total=0;
+  cities.forEach(c=>{const d=R3_CITY_MAP[c];if(!d)return;if(f==='all'){total+=d.total;Object.keys(bd).forEach(k=>bd[k]+=d[k]||0);}else{total+=d[f]||0;bd[f]=(bd[f]||0)+(d[f]||0);}});
+  return{total,bd};
+}
+
+function renderR3(){
+  const tData=TERRITORIES.map(t=>({t,...getTotalsR3(t.cities,r3FilterMode)}));
+  const ca9Total_bd={home:0,location:0,service:0,condition:0,pricing:0};let ca9Total=0;
+  Object.entries(R3_CITY_MAP).forEach(([c,d])=>{if(ALL_T_CITIES.has(c.toLowerCase()))return;if(r3FilterMode==='all'){ca9Total+=d.total;Object.keys(ca9Total_bd).forEach(k=>ca9Total_bd[k]+=d[k]||0);}else{ca9Total+=d[r3FilterMode]||0;ca9Total_bd[r3FilterMode]=(ca9Total_bd[r3FilterMode]||0)+(d[r3FilterMode]||0);}});
+  const max=Math.max(...tData.map(d=>d.total),ca9Total,1);
+  window._maxVal=max;
+  const barCol=r3FilterMode==='all'?'#3266ad':PT_COLORS[r3FilterMode]||'#3266ad';
+  const sorted=[...tData].sort((a,b)=>r3SortMode==='sessions'?b.total-a.total:a.t.code.localeCompare(b.t.code));
+  const cards=sorted.map(({t,total,bd})=>{
+    const pct=Math.round((total/max)*100);
+    const pills=t.cities.map(c=>{const d=R3_CITY_MAP[c];const s=d?(r3FilterMode==='all'?d.total:d[r3FilterMode]||0):0;return `<span class="pill ${s>0?'on':'off'}">${c}${s>0?' · '+s:''}</span>`;}).join('');
+    return `<div class="t-card"><div class="t-header"><div><span class="t-code">${t.code}</span><span class="t-name">${t.name}</span>${badge(t)}</div><div style="text-align:right;white-space:nowrap"><span class="t-total">${total}</span><span class="t-label">sessions</span></div></div><div class="bar-wrap"><div class="bar-fill" style="width:${pct}%;background:${barCol}"></div></div><div class="pill-row" style="margin-bottom:6px">${ptPills(bd,r3FilterMode)}</div><div class="pill-row">${pills}</div></div>`;
+  }).join('');
+  const ca9Cities=Object.entries(R3_CITY_MAP).filter(([c])=>!ALL_T_CITIES.has(c.toLowerCase())).filter(([,d])=>r3FilterMode==='all'?d.total>0:(d[r3FilterMode]||0)>0).sort((a,b)=>{const av=r3FilterMode==='all'?a[1].total:a[1][r3FilterMode]||0;const bv=r3FilterMode==='all'?b[1].total:b[1][r3FilterMode]||0;return bv-av;});
+  const ca9Pills=ca9Cities.slice(0,60).map(([c,d])=>{const s=r3FilterMode==='all'?d.total:d[r3FilterMode]||0;return `<span class="pill on">${c} · ${s}</span>`;}).join('');
+  const grand_bd={home:0,location:0,service:0,condition:0,pricing:0};let grand=0;
+  [...tData,{total:ca9Total,bd:ca9Total_bd}].forEach(({total,bd})=>{grand+=total;Object.keys(grand_bd).forEach(k=>grand_bd[k]+=bd[k]||0);});
+  document.getElementById('r3sum').innerHTML=`<div class="sc"><p class="sl">Total /private-care/ sessions</p><p class="sv">${grand}</p></div><div class="sc"><p class="sl">Pricing</p><p class="sv">${grand_bd.pricing}</p></div><div class="sc"><p class="sl">Location pages</p><p class="sv">${grand_bd.location}</p></div><div class="sc"><p class="sl">Condition pages</p><p class="sv">${grand_bd.condition}</p></div><div class="sc"><p class="sl">Data period</p><p class="sv">June 2026</p></div>`;
+  document.getElementById('r3cards').innerHTML=cards+ca9Card(ca9Total,ca9Total_bd,ca9Pills,barCol,bd=>ptPills(bd,r3FilterMode));
+}
+
+renderR1();renderR2();renderR3();
+</script>
